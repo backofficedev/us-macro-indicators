@@ -1,0 +1,25 @@
+[project]
+name = "us-macro-indicators"
+version = "0.1.0"
+description = "Core US macroeconomic time series (GDP, unemployment, CPI inflation, Federal Funds rate) from FRED with interactive Plotly charts and notebooks."
+requires-python = ">=3.12"
+dependencies = [
+    "chartbook>=0.7.0",
+    "colorama",
+    "doit==0.36.0",
+    "ipykernel",
+    "ipython",
+    "jupyter",
+    "jupytext",
+    "matplotlib",
+    "nbconvert",
+    "numpy",
+    "pandas",
+    "pandas-datareader",
+    "plotly",
+    "polars>=1.33",
+    "pyarrow>=16",
+    "requests",
+    "seaborn",
+    "statsmodels",
+]

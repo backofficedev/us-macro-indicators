@@ -13,7 +13,7 @@ os_compatibility = [
 ]
 
 [scripts]
-build = "doit"
+build = "uv run doit"
 
 [notebooks.01_us_gdp_trends]
 description = "Interactive Plotly chart showing US GDP over time."

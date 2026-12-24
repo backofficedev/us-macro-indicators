@@ -7,24 +7,18 @@ Core US macroeconomic time series (GDP, unemployment, CPI inflation, and the Fed
 
 ## Quick Start
 
-The quickest way to run code in this repo is to use the following steps. First, you must have the `conda`
-package manager installed (e.g., via Anaconda). However, I recommend using `mamba`, via [miniforge](https://github.com/conda-forge/miniforge) as it is faster and more lightweight than `conda`.
+This project uses [uv](https://docs.astral.sh/uv/) for dependency management:
 
-Having done these things, open a terminal and navigate to the root directory of the project and create a
-conda environment using the following command:
+```bash
+uv sync
+uv run doit
 ```
-conda create -n us_macro_indicators python=3.12
-conda activate us_macro_indicators
+
+And that's it! To snapshot the built outputs into your ChartBook store:
+
+```bash
+uv run chartbook snapshot --as-is
 ```
-and then install the dependencies with pip
-```
-pip install -r requirements.txt
-```
-Finally, you can then run
-```
-doit
-```
-And that's it!
 
 
 ### Other commands
