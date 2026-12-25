@@ -26,7 +26,7 @@ from colorama import Fore, Style, init
 # from among all the other lines printed to the console.
 from doit.reporter import ConsoleReporter
 from chartbook import assets, data
-from chartbook.env import get, get_os_type, get_project_root
+from chartbook.env import get_project_root
 
 try:
     in_slurm = environ["SLURM_JOB_ID"] is not None
@@ -63,40 +63,21 @@ init(autoreset=True)
 
 BASE_DIR = get_project_root()
 DATA_DIR = BASE_DIR / "_data"
-MANUAL_DATA_DIR = BASE_DIR / "data_manual"
 OUTPUT_DIR = BASE_DIR / "_output"
-OS_TYPE = get_os_type()
-USER = get("USER", default="")
 
 ## Helpers for handling Jupyter Notebook tasks
 environ["PYDEVD_DISABLE_FILE_VALIDATION"] = "1"
+# Write each Plotly chart as HTML too: without it, the notebook's HTML page has no charts
+environ["PLOTLY_RENDERER"] = "plotly_mimetype+notebook_connected"
 
 
 # fmt: off
 ## Helper functions for automatic execution of Jupyter notebooks
 def jupyter_execute_notebook(notebook_path):
-    return f'jupyter nbconvert --execute --to notebook --ClearMetadataPreprocessor.enabled=True --inplace "{notebook_path}"'
+    return f'jupyter nbconvert --log-level=ERROR --execute --to notebook --ClearMetadataPreprocessor.enabled=True --inplace "{notebook_path}"'
 def jupyter_to_html(notebook_path, output_dir=OUTPUT_DIR):
-    return f'jupyter nbconvert --to html --output-dir="{output_dir}" "{notebook_path}"'
-def jupyter_to_md(notebook_path, output_dir=OUTPUT_DIR):
-    """Requires jupytext"""
-    return f'jupytext --to markdown --output-dir="{output_dir}" "{notebook_path}"'
-def jupyter_clear_output(notebook_path):
-    """Clear the output of a notebook"""
-    return f'jupyter nbconvert --ClearOutputPreprocessor.enabled=True --ClearMetadataPreprocessor.enabled=True --inplace "{notebook_path}"'
+    return f'jupyter nbconvert --log-level=ERROR --to html --output-dir="{output_dir}" "{notebook_path}"'
 # fmt: on
-
-
-def mv(from_path, to_path):
-    """Move a file to a folder"""
-    from_path = Path(from_path)
-    to_path = Path(to_path)
-    to_path.mkdir(parents=True, exist_ok=True)
-    if OS_TYPE == "nix":
-        command = f'mv "{from_path}" "{to_path}"'
-    else:
-        command = f'move "{from_path}" "{to_path}"'
-    return command
 
 
 def copy_file(origin_path, destination_path, mkdir=True):
@@ -139,7 +120,7 @@ def task_config():
     return {
         "actions": [_make_folders],
         "targets": [DATA_DIR, OUTPUT_DIR],
-        "file_dep": [],
+        "uptodate": [True],
         "clean": [],
     }
 
@@ -156,8 +137,12 @@ def task_pull():
         # the Python form of `chartbook path dataframe/fred`. Charts are asked for with
         # assets.path("chart/..."), below. The scripts in src/ still hardcode
         # the same locations, which works just as well.
-        "targets": [data.path("fred")],
-        "file_dep": ["./src/pull_fred.py"],
+        "targets": [data.path("fred"), DATA_DIR / "fred.csv"],
+        "file_dep": [
+            "./src/pull_fred.py",
+            "./src/download.py",
+            "./builtin_data/fred.parquet",
+        ],
         "clean": [],
     }
 
@@ -165,12 +150,12 @@ def task_pull():
 notebook_tasks = {
     "01_us_gdp_trends_ipynb": {
         "path": "./src/01_us_gdp_trends_ipynb.py",
-        "file_dep": ["./src/pull_fred.py"],
+        "file_dep": ["./src/pull_fred.py", data.path("fred")],
         "targets": [assets.path("chart/gdp_chart")],
     },
     "02_unemployment_trends_ipynb": {
         "path": "./src/02_unemployment_trends_ipynb.py",
-        "file_dep": ["./src/pull_fred.py"],
+        "file_dep": ["./src/pull_fred.py", data.path("fred")],
         "targets": [assets.path("chart/unemployment_chart")],
     },
 }
@@ -223,8 +208,8 @@ def task_plot_charts():
         "file_dep": [
             "./src/plotting_charts.py",
             "./src/pull_fred.py",
+            data.path("fred"),
         ],
-        "task_dep": ["pull:fred"],
         "clean": True,
     }
 
@@ -243,7 +228,11 @@ def task_compile_sphinx_docs():
         "./README.md",
         "./chartbook.toml",
         *notebook_scripts,
-        # The write-ups the site shows
+        # What the site shows: the data, the notebooks, the charts and the write-ups
+        data.path("fred"),
+        *(OUTPUT_DIR / f"{notebook}.ipynb" for notebook in notebook_tasks),
+        *(target for task in notebook_tasks.values() for target in task["targets"]),
+        *task_plot_charts()["targets"],
         *sorted(path for path in Path("./docs_src").rglob("*") if path.is_file()),
     ]
 

@@ -21,20 +21,21 @@ OUTPUT_DIR = BASE_DIR / "_output"
 def create_cpi_chart():
     """Create a CPI inflation line chart."""
     df = pull_fred.load_fred(data_dir=DATA_DIR)
-    df = df[["CPIAUCSL"]].dropna().copy()
-    df["cpi_yoy"] = 100 * df["CPIAUCSL"].pct_change(12)
+    # Keep the empty months (BLS has no CPI for October 2025), so that 12 rows are 12 months
+    df = df[["CPIAUCSL"]].copy()
+    df["cpi_yoy"] = 100 * df["CPIAUCSL"].pct_change(12, fill_method=None)
     df = df.dropna()
 
     fig = go.Figure(
         go.Scatter(x=df.index, y=df["cpi_yoy"], mode="lines", name="CPI YoY (%)")
     )
-    fig.add_hline(y=2, line_dash="dash", line_color="red", annotation_text="2% Target")
+    fig.add_hline(y=2, line_dash="dash", line_color="red", annotation_text="2% Target", annotation_position="bottom right")
     fig.update_layout(
         title="Consumer Price Index Inflation",
         yaxis_title="Percent Change (Year-over-Year)",
     )
     out = OUTPUT_DIR / "cpi_inflation_chart.html"
-    fig.write_html(out, include_plotlyjs="cdn", div_id="cpi_inflation_chart")
+    fig.write_html(out, div_id="cpi_inflation_chart")
     print(f"Saved CPI chart to {out}")
 
 
@@ -54,7 +55,7 @@ def create_fedfunds_chart():
     )
     fig.update_layout(title="Federal Funds Effective Rate", yaxis_title="Percent")
     out = OUTPUT_DIR / "fedfunds_chart.html"
-    fig.write_html(out, include_plotlyjs="cdn", div_id="fedfunds_chart")
+    fig.write_html(out, div_id="fedfunds_chart")
     print(f"Saved Fed Funds chart to {out}")
 
 
@@ -73,18 +74,21 @@ def create_gdp_unemployment_dual_chart():
     )
     fig.update_layout(title="GDP and Unemployment Rate")
     fig.update_yaxes(title_text="GDP (Billions of Dollars)", secondary_y=False)
-    fig.update_yaxes(title_text="Unemployment Rate (%)", secondary_y=True)
+    fig.update_yaxes(
+        title_text="Unemployment Rate (%)", rangemode="tozero", tickmode="auto", showgrid=False, secondary_y=True
+    )
     out = OUTPUT_DIR / "gdp_unemployment_dual_chart.html"
-    fig.write_html(out, include_plotlyjs="cdn", div_id="gdp_unemployment_dual_chart")
+    fig.write_html(out, div_id="gdp_unemployment_dual_chart")
     print(f"Saved dual-axis chart to {out}")
 
 
 def create_inflation_gdp_scatter():
     """Create a scatter plot of inflation vs GDP growth."""
     df = pull_fred.load_fred(data_dir=DATA_DIR)
-    df = df[["GDP", "CPIAUCSL"]].dropna().copy()
-    df["gdp_growth"] = 100 * df["GDP"].pct_change(4)
-    df["cpi_inflation"] = 100 * df["CPIAUCSL"].pct_change(12)
+    # The rows are months and GDP is on the first month of each quarter, so 12 rows are a year for both
+    df = df[["GDP", "CPIAUCSL"]].copy()
+    df["gdp_growth"] = 100 * df["GDP"].pct_change(12, fill_method=None)
+    df["cpi_inflation"] = 100 * df["CPIAUCSL"].pct_change(12, fill_method=None)
     df = df.dropna()
 
     x = df["gdp_growth"].to_numpy()
@@ -103,7 +107,7 @@ def create_inflation_gdp_scatter():
         yaxis_title="CPI Inflation (%)",
     )
     out = OUTPUT_DIR / "inflation_gdp_scatter.html"
-    fig.write_html(out, include_plotlyjs="cdn", div_id="inflation_gdp_scatter")
+    fig.write_html(out, div_id="inflation_gdp_scatter")
     print(f"Saved scatter chart to {out}")
 
 
