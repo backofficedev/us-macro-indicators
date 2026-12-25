@@ -64,7 +64,6 @@ def create_gdp_unemployment_dual_chart():
     df = pull_fred.load_fred(data_dir=DATA_DIR)
     df = df[["GDP", "UNRATE"]].copy()
     df["GDP"] = df["GDP"].ffill()
-    df = df.dropna()
 
     fig = make_subplots(specs=[[{"secondary_y": True}]])
     fig.add_trace(go.Bar(x=df.index, y=df["GDP"], name="GDP"), secondary_y=False)

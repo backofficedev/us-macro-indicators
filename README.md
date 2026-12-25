@@ -25,7 +25,7 @@ The first run asks once whether to trust the folder. To see what was built, open
 
 ## Compared with published numbers
 
-| Series | Date | Published | This repo | Source |
+| Series | Date | Published | This repo (Dec 2026) | Source |
 |---|---|---|---|---|
 | GDP, billions of dollars | 2024 Q4 | 29,723.9 | 29,929.6 | [BEA, March 27, 2025](https://www.bea.gov/sites/default/files/2025-03/gdp4q24-3rd.pdf), Table 3 |
 | GDP, billions of dollars | 2025 Q2 | 30,485.7 | 30,630.2 | [BEA, September 25, 2025](https://www.bea.gov/sites/default/files/2025-09/gdp2q25-3rd.pdf), Table 3 |
@@ -51,7 +51,10 @@ To try the download again later:
 ```bash
 uv run doit forget pull
 uv run chartbook run
+uv run chartbook lock outputs --update
 ```
+
+The last command accepts numbers that were revised since the first build. Without it, `chartbook` reports that the data changed.
 
 ## The tutorial
 
