@@ -1,5 +1,5 @@
 [project]
-requires_chartbook = ">=0.4.0"
+requires_chartbook = ">=0.8.0"
 name = "US Macro Indicators"
 description = "Core US macroeconomic time series (GDP, unemployment, CPI inflation, Federal Funds rate) from FRED with interactive Plotly charts and notebooks."
 contributors = [

@@ -4,9 +4,10 @@ version = "0.1.0"
 description = "Core US macroeconomic time series (GDP, unemployment, CPI inflation, Federal Funds rate) from FRED with interactive Plotly charts and notebooks."
 requires-python = ">=3.12"
 dependencies = [
-    "chartbook>=0.7.0",
+    "chartbook>=0.8.0",
     "colorama",
     "doit==0.36.0",
+    "fredapi",
     "ipykernel",
     "ipython",
     "jupyter",
